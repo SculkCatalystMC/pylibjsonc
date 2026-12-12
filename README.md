@@ -168,6 +168,11 @@ macOS Intel and Apple Silicon, and Linux x86_64 and aarch64 (manylinux 2.28 and
 musllinux 1.2). macOS wheels target macOS 13.4 or newer. Wheels are available
 as workflow artifacts.
 
+CI also builds and checks a source distribution (`.tar.gz`), then builds and
+tests all wheels from its extracted contents. Releases publish
+it alongside all wheels with attestations. Installing from source requires the
+toolchain and network access described above.
+
 To release, update the version in `pyproject.toml` and move the unreleased
 changes in `CHANGELOG.md` to a matching `## [version]` section, then push a
 matching tag such as `v1.0.0`. After the wheel builds pass, `release.yml` creates

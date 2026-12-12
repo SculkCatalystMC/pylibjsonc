@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.0.2]
+
+### Added
+
+- Publish a source distribution alongside wheels.
+- Build and test every platform wheel from the source distribution.
+- Include repository links, language classifiers, and package keywords in metadata.
+
 ## [1.0.1]
 
 ### Added

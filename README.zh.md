@@ -160,6 +160,10 @@ macOS Intel 和 Apple Silicon，以及 Linux x86_64 和 aarch64
 （manylinux 2.28、musllinux 1.2）。
 macOS wheel 的最低系统版本为 13.4。构建结果通过工作流工件下载。
 
+CI 还会构建并检查源码包（`.tar.gz`），从解压后的源码构建并测试全部 wheel，
+发布时一起上传并附带来源证明。
+源码安装仍需要上述工具链及网络连接。
+
 发布时，更新 `pyproject.toml` 中的版本，并将 `CHANGELOG.md` 中未发布的内容
 移至对应的 `## [版本号]` 章节，然后推送匹配的标签（例如 `v1.0.0`）。wheel 构建通过后，
 `release.yml` 会用对应章节自动创建 GitHub Release；非预发布版本在检查完整

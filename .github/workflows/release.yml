@@ -85,10 +85,18 @@ jobs:
           pattern: wheel-*
           path: dist
           merge-multiple: true
-      - name: Verify the release contains every planned wheel
+      - name: Download source distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - name: Verify the release contains every planned distribution
+        env:
+          TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           python - <<'PY'
+          import os
           from pathlib import Path
 
           expected = {
@@ -102,10 +110,16 @@ jobs:
               "macosx_arm64",
           }
           wheels = list(Path("dist").glob("*.whl"))
+          sources = list(Path("dist").glob("*.tar.gz"))
+          version = os.environ["TAG"].removeprefix("v")
+          if len(sources) != 1 or sources[0].name != f"libjsonc-{version}.tar.gz":
+              raise SystemExit(f"Expected exactly one libjsonc {version} source distribution")
+          if len(wheels) != len(expected):
+              raise SystemExit(f"Expected exactly {len(expected)} wheels, got {len(wheels)}")
           found = set()
           for wheel in wheels:
-              if "-cp312-abi3-" not in wheel.name:
-                  raise SystemExit(f"Unexpected wheel ABI: {wheel.name}")
+              if not wheel.name.startswith(f"libjsonc-{version}-cp312-abi3-"):
+                  raise SystemExit(f"Unexpected wheel name, version, or ABI: {wheel.name}")
               for tag in wheel.name.removesuffix(".whl").rsplit("-", 1)[-1].split("."):
                   if tag.startswith("macosx_"):
                       if tag.endswith("_x86_64"):

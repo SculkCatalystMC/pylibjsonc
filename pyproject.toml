@@ -4,14 +4,55 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "libjsonc"
-version = "1.0.1"
+version = "1.0.2"
 description = "Ordered, comment-preserving Python bindings for libjsonc"
 requires-python = ">=3.12"
 readme = "README.md"
 license = "MPL-2.0"
+keywords = [
+    "json",
+    "jsonc",
+    "json with comments",
+    "comments",
+    "configuration",
+    "ordered",
+    "serialization",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Natural Language :: Chinese (Simplified)",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: C++",
+    "Topic :: File Formats :: JSON",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/SculkCatalystMC/pylibjsonc"
+Repository = "https://github.com/SculkCatalystMC/pylibjsonc"
+Documentation = "https://github.com/SculkCatalystMC/pylibjsonc/blob/main/README.md"
+Issues = "https://github.com/SculkCatalystMC/pylibjsonc/issues"
+Changelog = "https://github.com/SculkCatalystMC/pylibjsonc/blob/main/CHANGELOG.md"
+Releases = "https://github.com/SculkCatalystMC/pylibjsonc/releases"
 
 [tool.scikit-build]
 minimum-version = "0.10"
 wheel.py-api = "cp312"
 wheel.packages = ["src/libjsonc"]
-sdist.include = [".clang-tidy"]
+sdist.include = [
+    ".clang-tidy",
+    "CMakeLists.txt",
+    "LICENSE",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "src/**",
+    "tests/**",
+]
