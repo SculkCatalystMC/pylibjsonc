@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [1.0.1]
+
 ### Added
 
 - Build and test Windows ARM64 wheels.
+
+### Changed
+
+- Require all eight platform wheels before publishing through GitHub Actions
+  with PyPI publish attestations.
 
 ## [1.0.0]
 

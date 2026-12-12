@@ -6,6 +6,19 @@ Ordered, comment-preserving JSONC bindings for Python 3.12+.
 trailing commas. It keeps object insertion order and lets you edit values and
 comments before writing JSONC again.
 
+## Why libjsonc?
+
+`libjsonc` is designed to support the full JSON-with-comments workflow:
+parse, inspect, edit, and serialize both values and comments. Many JSON
+libraries reject comments or accept them only to discard them during parsing.
+Here, comments are first-class citizens rather than disposable input.
+
+You can read, add, replace, remove, and merge comments attached to values and
+object keys, independently before or after each. Serialization preserves
+comments by default, so configuration edits can retain the explanations that
+make a document useful. This preserves comment content and associations, not
+the original whitespace or comment delimiters.
+
 [中文文档](README.zh.md)
 
 ## Install

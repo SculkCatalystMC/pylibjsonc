@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "libjsonc"
-version = "1.0.0"
+version = "1.0.1"
 description = "Ordered, comment-preserving Python bindings for libjsonc"
 requires-python = ">=3.12"
 readme = "README.md"
