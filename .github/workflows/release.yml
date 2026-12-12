@@ -1,0 +1,121 @@
+name: Release
+
+on:
+  push:
+    tags: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    if: ${{ !github.event.deleted }}
+    uses: ./.github/workflows/wheels.yml
+
+  release:
+    name: Create GitHub Release
+    needs: wheels
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      prerelease: ${{ steps.notes.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare release notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["TAG"]
+          with open("pyproject.toml", "rb") as file:
+              version = tomllib.load(file)["project"]["version"]
+          if tag not in (version, f"v{version}"):
+              raise SystemExit(f"Tag {tag!r} does not match project version {version!r}")
+
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          headers = list(re.finditer(r"^## \[([^]]+)\][^\n]*$", changelog, re.MULTILINE))
+          matches = [i for i, header in enumerate(headers) if header.group(1) == version]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one changelog section for {version}")
+          index = matches[0]
+          end = headers[index + 1].start() if index + 1 < len(headers) else len(changelog)
+          notes = changelog[headers[index].end():end].strip()
+          if not notes:
+              raise SystemExit(f"Changelog section for {version} is empty")
+          Path(os.environ["RUNNER_TEMP"], "release-notes.md").write_text(notes + "\n", encoding="utf-8")
+
+          public_version = version.split("+", 1)[0]
+          prerelease = bool(re.search(r"(?:a|b|c|rc|alpha|beta|pre|preview|dev)[._-]?\d*", public_version, re.IGNORECASE))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
+              print(f"prerelease={str(prerelease).lower()}", file=file)
+          PY
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ steps.notes.outputs.prerelease }}
+        shell: bash
+        run: |
+          args=(--verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md")
+          if [ "$PRERELEASE" = true ]; then args+=(--prerelease); fi
+          gh release create "$TAG" "${args[@]}"
+
+  publish:
+    name: Publish to PyPI
+    if: needs.release.outputs.prerelease == 'false'
+    needs: [wheels, release]
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - name: Verify the release contains every planned wheel
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          expected = {
+              "win_amd64",
+              "manylinux_2_28_x86_64",
+              "manylinux_2_28_aarch64",
+              "musllinux_1_2_x86_64",
+              "musllinux_1_2_aarch64",
+              "macosx_x86_64",
+              "macosx_arm64",
+          }
+          wheels = list(Path("dist").glob("*.whl"))
+          found = set()
+          for wheel in wheels:
+              if "-cp312-abi3-" not in wheel.name:
+                  raise SystemExit(f"Unexpected wheel ABI: {wheel.name}")
+              for tag in wheel.name.removesuffix(".whl").rsplit("-", 1)[-1].split("."):
+                  if tag.startswith("macosx_"):
+                      if tag.endswith("_x86_64"):
+                          found.add("macosx_x86_64")
+                      elif tag.endswith("_arm64"):
+                          found.add("macosx_arm64")
+                  else:
+                      found.add(tag)
+          missing = expected - found
+          if missing:
+              raise SystemExit(f"Missing release wheels: {', '.join(sorted(missing))}")
+          PY
+      - name: Publish distributions
+        uses: pypa/gh-action-pypi-publish@release/v1
