@@ -150,7 +150,7 @@ typed API and detailed parameter behavior.
 
 ## Wheel CI
 
-GitHub Actions builds and tests CPython 3.12 `abi3` wheels for Windows x64,
+GitHub Actions builds and tests CPython 3.12 `abi3` wheels for Windows x64 and ARM64,
 macOS Intel and Apple Silicon, and Linux x86_64 and aarch64 (manylinux 2.28 and
 musllinux 1.2). macOS wheels target macOS 13.4 or newer. Wheels are available
 as workflow artifacts.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Build and test Windows ARM64 wheels.
+
 ## [1.0.0]
 
 ### Added

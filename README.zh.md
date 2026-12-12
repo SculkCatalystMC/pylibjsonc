@@ -145,7 +145,7 @@ python -m pip install .
 
 ## Wheel CI
 
-GitHub Actions 构建并测试 CPython 3.12 `abi3` wheel，平台包括 Windows x64、
+GitHub Actions 构建并测试 CPython 3.12 `abi3` wheel，平台包括 Windows x64 和 ARM64、
 macOS Intel 和 Apple Silicon，以及 Linux x86_64 和 aarch64
 （manylinux 2.28、musllinux 1.2）。
 macOS wheel 的最低系统版本为 13.4。构建结果通过工作流工件下载。

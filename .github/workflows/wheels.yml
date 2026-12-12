@@ -21,6 +21,9 @@ jobs:
           - name: Windows x64
             runner: windows-latest
             build: cp312-win_amd64
+          - name: Windows ARM64
+            runner: windows-11-arm
+            build: cp312-win_arm64
           - name: Linux manylinux x86_64
             runner: ubuntu-24.04
             build: cp312-manylinux_x86_64
